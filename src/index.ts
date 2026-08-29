@@ -1,7 +1,7 @@
 import { garageGenerator } from './build-page/generate-garage';
 import { generateBasicLayout } from './build-page/generate-basic-layout';
 import { buildWinnersPage } from './build-page/generate-winners';
-
+import './style.css';
 
 
 if (localStorage.getItem('currentWinnersPage') === null) {

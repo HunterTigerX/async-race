@@ -1,1 +1,8 @@
 # async-race
+Default port is 3005, if your port is busy, change it at D:\JS RSS\7. Async Race\async-race-ts\webpack.dev.config.cjs  
+To run the app, use `npm install`.  
+Then you have 2 options:   
+1) run `npm run start`. The server will go live and the app will be available at http://localhost:3005
+2) run `npm run build`. The build will be generated to the `./dist` folder, then you can launch live server and open `./dist/index.html` file. If the folder will be empty after the message `webpack compiled successfully`, wait for a little bit, they will show up.    
+
+If you have any question or if you find any bug, feel free to contact me.  

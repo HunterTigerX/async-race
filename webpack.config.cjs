@@ -5,7 +5,6 @@ const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 
 const baseConfig = {
   entry: path.resolve(__dirname, './src/index.ts'),
-  mode: 'development',
   module: {
     rules: [
       {
@@ -34,6 +33,7 @@ const baseConfig = {
   },
   resolve: {
     extensions: ['.js', '.ts', '.json'],
+    fullySpecified: false,
     alias: {
       config$: './configs/app-config.js',
       react: './vendor/react-master',
@@ -54,8 +54,8 @@ const baseConfig = {
 };
 
 module.exports = ({ mode }) => {
-  const isProductionMode = mode === 'prod';
-  const envConfig = isProductionMode
+  const isProduction = mode === 'prod';
+  const envConfig = isProduction
     ? require('./webpack.prod.config.cjs')
     : require('./webpack.dev.config.cjs');
   return merge(baseConfig, envConfig);
