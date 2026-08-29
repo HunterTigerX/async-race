@@ -1,0 +1,359 @@
+:root {
+    --flag-position: 530px;
+}
+
+body {
+    background-color: rgba(0, 0, 0, 0.918);
+}
+
+.header-buttons-wrapper {
+    width: 100%;
+    height: 30px;
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+
+}
+
+
+.green-button {
+    background: rgb(212, 229, 171);
+    border: solid rgb(138, 180, 80);
+}
+
+.white-button {
+    background: rgb(215, 219, 235);
+    border: solid rgb(72, 122, 193);
+}
+
+.buttons-style {
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-weight: 800;
+    border-width: 1px 1px 4px 1px;
+    padding: 2px 10px 2px 10px;
+    font-size: 9px;
+    cursor: pointer;
+}
+
+.main {
+    margin-top: 30px;
+}
+
+.cars-management-wrapper {
+    max-width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.car-setup-wrapper {
+    display: flex;
+    flex-direction: row;
+    align-content: center;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+}
+
+.car-controls-wrapper {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr 2fr;
+    grid-template-rows: 1fr;
+    grid-template-areas:
+        "button-race button-reset generate-cars";
+    gap: 0 4px;
+}
+
+.button-race {
+    grid-area: button-race;
+}
+
+.button-reset {
+    grid-area: button-reset;
+}
+
+.button-generate-cars {
+    grid-area: generate-cars;
+}
+
+.garage-description {
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+    color: white;
+}
+
+.page-info {
+    font-size: 24px;
+    font-weight: 800;
+    display: flex;
+    flex-direction: row;
+    align-content: center;
+    align-items: center;
+    color: white;
+}
+
+.page-number {
+    display: flex;
+    flex-direction: row;
+    align-content: center;
+    align-items: center;
+    margin-top: 5px;
+}
+
+.car-top-section {
+    margin-top: 5px;
+    display: flex;
+    flex-direction: row;
+    gap: 0 10px;
+    align-items: center;
+}
+
+.car-middle-section {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    margin: 10px auto 0 0;
+    position: relative;
+}
+
+.controls-buttons-style {
+    width: 20px;
+    height: 20px;
+    background-color: transparent;
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-right: 5px;
+}
+
+.controls-acceleration {
+    color: rgb(212, 229, 171);
+    border: 1px solid rgb(212, 229, 171);
+}
+
+.controls-break {
+    color: rgb(189, 0, 0);
+    border: 1px solid rgb(189, 0, 0);
+    ;
+}
+
+.controls-buttons-style:hover {
+    cursor: pointer;
+}
+
+.controls-buttons-style:disabled {
+    color: gray;
+    border: gray solid 1px;
+}
+
+.controls-buttons-style:disabled:hover {
+    cursor: default;
+}
+
+.car-model {
+    width: 40px;
+    height: 30px;
+    position: absolute;
+    left: 50px;
+}
+
+.car-drive {
+    animation: car-drive ease-in-out 5s 1s 1;
+}
+
+@keyframes car-drive {
+    0% {
+        left: 50px;
+    }
+
+    100% {
+        left: var(--flag-position);
+    }
+}
+
+
+.car-name {
+    color: goldenrod;
+    text-transform: capitalize;
+}
+
+.red-flag {
+    width: 20px;
+    height: 30px;
+    background-image: url(../src/assets/images/red-flag-icon.png);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    margin: auto 50px auto auto;
+}
+
+.dotted-line {
+    border: none;
+    border: 1px rgb(255, 255, 255);
+    color: #fff;
+    max-height: 1px;
+    border-style: dashed;
+    max-height: 1px;
+    margin: 0;
+    padding: 0;
+}
+
+.winners-table-style {
+    color: white;
+    background-color: rgb(72, 122, 193);
+    border: none;
+    font-size: 18px;
+    font-weight: 300;
+    display: flex;
+    align-content: center;
+    justify-content: center;
+    align-items: center;
+    padding: 0 10px;
+    margin-top: 10px;
+}
+
+.winners-table {
+    color: white;
+}
+
+.wins-table-name {
+    min-width: 100px;
+}
+
+.little-car {
+    width: 100%;
+    position: relative;
+    left: auto;
+}
+
+.win-screen {
+    display: none;
+    align-content: center;
+    justify-content: center;
+    align-items: center;
+    height: 40px;
+    position: absolute;
+    top: 50%;
+    width: 100%;
+    font-size: 25px;
+    font-family: 'Racing Sans One', cursive;
+    letter-spacing: 2px;
+    color: #ffe815;
+    animation: fireEffect 1s ease-in-out infinite;
+    z-index: -1;
+}
+
+.win-car-name {
+    text-transform: capitalize;
+}
+
+@keyframes fireEffect {
+    0% {
+        text-shadow: 0 0 20px #e0d910,
+            10px -10px 30px #fff6c0,
+            10px -20px 20px #ec760c;
+    }
+
+    100% {
+        text-shadow: 0 0 20px #ec760c,
+            10px -10px 30px #fff6c0,
+            10px -20px 20px #e0d910;
+    }
+}
+
+.winners-th,
+.winners-table {
+    border-collapse: collapse;
+    padding: 0;
+}
+
+.garage-wrapper {
+    display: flex;
+    flex-direction: column;
+}
+
+.win-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    color: white;
+}
+
+.win-page-number {
+    margin: 5px 0;
+}
+
+.car-color-input {
+    border-radius: 5px;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+    border-radius: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+    border: none;
+}
+
+input[type="color"] {
+    padding: 0;
+    border: 3px solid #DDD;
+}
+
+input[type="color"]:hover {
+    cursor: pointer;
+}
+input[type="color"]:disabled:hover {
+    cursor: default;
+}
+
+.pagination-buttons-wrapper {
+    display: flex;
+    flex-direction: row;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.sort-arrow {
+    min-width: 10px;
+    min-height: 10px;
+    background-position: center;
+    background-size: contain;
+    background-repeat: no-repeat;
+    margin-left: 5px;
+}
+
+.sort-arrow-down {
+    background-image: url(../src/assets/images/png/arrow-down.png);
+}
+
+.sort-arrow-up {
+    background-image: url(../src/assets/images/png/arrow-up.png);
+}
+
+.sort-arrow-side {
+    background-image: url(../src/assets/images/png/arrow-side.png);
+}
+
+button:hover {
+    cursor: pointer;
+}
+
+button:disabled:hover {
+    cursor: default;
+}
+
+.broken,
+.pause {
+    animation-play-state: paused !important;
+}
+
+.zeroHeight {
+    height: 0 !important;
+    overflow: hidden !important;
+}
