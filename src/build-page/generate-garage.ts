@@ -1,6 +1,6 @@
 import { createCar } from '../buttons-interaction/add-car';
 import { ReturnElement } from '../classes/check-elements';
-import { type ICarsDataParams } from '../interfaces/interfaces';
+import { type ICarsDataParameters } from '../interfaces/interfaces';
 import { changeCarData } from '../buttons-interaction/update-car';
 import { startRace } from '../buttons-interaction/race-start';
 import { resetRace } from '../buttons-interaction/race-restart';
@@ -12,7 +12,7 @@ import { hideWinScreen } from '../buttons-interaction/race-end';
 
 const checkElement = new ReturnElement();
 
-function getCarDataFromUserInput(): ICarsDataParams {
+function getCarDataFromUserInput(): ICarsDataParameters {
   const carNameInput = checkElement.returnInputElement('.car-create-input', document);
   const carName: string = carNameInput.value;
   const carColorInput = checkElement.returnInputElement('.car-color-input-create', document);
@@ -26,8 +26,8 @@ async function fillManagement(): Promise<void> {
   createCarColor.type = 'color';
 
   const createCarButton = createElement<HTMLButtonElement>('button', ['buttons-style', 'button-create-car', 'white-button'], 'CREATE');
-  createCarButton.addEventListener('click', () => {
-    createCar(getCarDataFromUserInput());
+  createCarButton.addEventListener('click', async () => {
+    await createCar(getCarDataFromUserInput());
     checkPaginationButtonsStatus();
     hideWinScreen();
     void fillCars();
@@ -69,11 +69,7 @@ async function fillGarage(): Promise<void> {
   const carsNumberTotal = createElement<HTMLSpanElement>('span', ['cars-number-total'], 'Garage&nbsp;');
 
   const currentGarageMaxCars = localStorage.getItem('currentMaxCars');
-  if (currentGarageMaxCars !== null) {
-    carsNumberTotal.innerText = `(${currentGarageMaxCars})`;
-  } else {
-    carsNumberTotal.innerText = '(4)';
-  }
+  carsNumberTotal.textContent = currentGarageMaxCars === null ? '(4)' : `(${currentGarageMaxCars})`;
 
   const pageInfo = createElement<HTMLDivElement>('div', ['page-info']);
   pageInfo.append(pageTitle, carsNumberTotal);
@@ -85,7 +81,7 @@ async function fillGarage(): Promise<void> {
   const pageCurrentNumber = createElement<HTMLSpanElement>('span', ['page-current-number']);
   const pageNumberString = localStorage.getItem('currentGaragePage');
   if (pageNumberString !== null) {
-    pageCurrentNumber.innerText = pageNumberString;
+    pageCurrentNumber.textContent = pageNumberString;
   }
   checkPaginationButtonsStatus();
   pageNumber.append(pageName, pageCurrentNumber);

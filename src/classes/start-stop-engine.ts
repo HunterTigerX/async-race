@@ -1,33 +1,38 @@
-import { type ICarsData, type IEngineParams } from '../interfaces/interfaces';
-import { localServer } from '../index';
-import { error400, error404 } from '../errors/errors';
+import { type ICarsData, type IEngineParameters } from '../interfaces/interfaces';
+import { localServer } from '../server';
 
 export class StartStopEngine {
-  async set(newId: number, status: 'started' | 'stopped'): Promise<IEngineParams> {
-    const getCarsParams: ICarsData = {
-      url: '/engine',
-      method: 'PATCH',
-      queryParamsRequred: ['_id', '_status'],
-      successResponseCode: 200,
-    };
-    const options = {
-      method: getCarsParams.method,
-    };
-    const newUrl = new URL(`${localServer}${getCarsParams.url}?id=${newId}&status=${status}`);
+    async set(newId: number, status: 'started' | 'stopped'): Promise<IEngineParameters> {
+        const getCarsParameters: ICarsData = {
+            url: '/engine',
+            method: 'PATCH',
+            queryParametersRequred: ['_id', '_status'],
+            successResponseCode: 200,
+        };
+        const options = {
+            method: getCarsParameters.method,
+        };
+        const newUrl = new URL(`${localServer}${getCarsParameters.url}?id=${newId}&status=${status}`);
 
-    return fetch(newUrl, options)
-      .then(async response => {
-        if (response.status !== getCarsParams.successResponseCode) {
-          if (response.status === error400) {
-            throw new Error(`${response.status} BAD REQUEST. Wrong parameters: "id" should be any positive number, "status" should be "started", "stopped" or "drive"`);
-          } else if (response.status === error404) {
-            throw new Error(`${response.status} NOT FOUND. Car with such id was not found in the garage.`);
-          }
-        } else if (response.status === getCarsParams.successResponseCode) {
-          return response.json();
+        try {
+            const response = await fetch(newUrl, options);
+            switch (response.status) {
+                case 400: {
+                    throw new Error(
+                        `${response.status} BAD REQUEST. Wrong parameters: "id" should be any positive number, "status" should be "started", "stopped" or "drive"`
+                    );
+                }
+                case 404: {
+                    throw new Error(
+                        `${response.status} NOT FOUND. Engine parameters for car with such id was not found in the garage. Have you tried to set engine status to "started" before?`
+                    );
+                }
+            }
+            
+            return response.json();
+        } catch (error) {
+            console.error((error as Error).message);
+            throw error;
         }
-      }).catch((error: Error) => {
-        console.error(error.message);
-      });
-  }
+    }
 }

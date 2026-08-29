@@ -1,102 +1,117 @@
 import { ReturnElement } from '../classes/check-elements';
 import { StartStopEngine } from '../classes/start-stop-engine';
 import { SwitchEngineMode } from '../classes/switch-engine-mode';
-import { type IEngineParams } from '../interfaces/interfaces';
+import { type IEngineParameters as IEngineParameters } from '../interfaces/interfaces';
 import { recordWinner, highlightResult } from './race-end';
 
 const checkElement = new ReturnElement();
 const startStop = new StartStopEngine();
 const switchEngine = new SwitchEngineMode();
 
-localStorage.setItem('doAnyCarFinished', 'false');
-let carsStarted: number;
+const raceState = {
+    carsStarted: 0,
+    carsFinishedOrBroke: 0,
+};
 
-let carsFinishedOrBroke: number = 0;
-const timeDenominator = 1000; // На сколько ускоряем анимацию
+const timeDenominator = 1000;
 
-export function changeCarPositionOnAnimationEnd(e: AnimationEvent): void {
-  // Ставим машану в положение к концу анимации за флагом
-  const car = e.target as SVGSVGElement;
-  car.style.left = 'var(--flag-position)';
-  car.classList.remove('car-drive');
-  const carIdString = car.getAttribute('id') as string;
-  const carId = Number(carIdString.match(/\d+/g));
+export function changeCarPositionOnAnimationEnd(event: AnimationEvent): void {
+    // Ставим машану в положение к концу анимации за флагом
+    const car = event.target as SVGSVGElement;
+    car.style.left = 'var(--flag-position)';
+    car.classList.remove('car-drive');
 
-  // Если финишировала первая машина, разблокируем кнопку сброса
-  const resetButton = checkElement.returnButtonElement('.button-reset', document);
-  resetButton.disabled = false;
+    let carId = 0;
+    for (const cls of car.classList) {
+        if (cls.startsWith('car-') && !cls.startsWith('car-model')) {
+            carId = Number(cls.slice(4));
+            break;
+        }
+    }
 
-  // Снимаем прослушиватель событий об окончании анимации, так как анимация закончилась
-  car.removeEventListener('animationend', changeCarPositionOnAnimationEnd);
+    // Если финишировала первая машина, разблокируем кнопку сброса
+    const resetButton = checkElement.returnButtonElement('.button-reset', document);
+    resetButton.disabled = false;
 
-  if (localStorage.getItem('doAnyCarFinished') === 'false' &&
-    localStorage.getItem('resetInProgress') !== 'true') {
-    localStorage.setItem('doAnyCarFinished', 'true');
-    const finishedTime = car.style.animationDuration;
-    recordWinner(carId, finishedTime);
-    highlightResult(carId, finishedTime);
-  }
+    // Снимаем прослушиватель событий об окончании анимации, так как анимация закончилась
+    car.removeEventListener('animationend', changeCarPositionOnAnimationEnd);
+
+    if (localStorage.getItem('doAnyCarFinished') === 'false' && localStorage.getItem('resetInProgress') !== 'true') {
+        localStorage.setItem('doAnyCarFinished', 'true');
+        const finishedTime = car.style.animationDuration;
+        recordWinner(carId, finishedTime);
+        highlightResult(carId, finishedTime);
+    }
 }
 
-function switchEngineToDrive(carId: number): void {
-  switchEngine
-    .set(carId).then(() => {
-      // Регистрируем что машина доехала/сломалась на случай если все машины сломаются
-      carsFinishedOrBroke += 1;
-      if (carsFinishedOrBroke === carsStarted && localStorage.getItem('doAnyCarFinished') === 'false') {
+function checkEndOfRace(): void {
+    raceState.carsFinishedOrBroke += 1;
+    if (
+        raceState.carsFinishedOrBroke === raceState.carsStarted &&
+        localStorage.getItem('doAnyCarFinished') === 'false'
+    ) {
         const resetButton = checkElement.returnButtonElement('.button-reset', document);
         resetButton.disabled = false;
-      }
-    })
-    .catch((error: Error) => {
-      console.error(error.message);
-    });
+    }
 }
 
-function engineStart(carId: number): void {
-  startStop
-    .set(carId, 'started')
-    .then((carSpeedData: IEngineParams) => {
-      // Блокируем кнопки тормоза и разблокируем кнопки газа
-      const accelerationButton = checkElement.returnButtonElementByIdOrNewButton(`accelerate-${carId}`);
-      accelerationButton.disabled = true;
-      const breakButton = checkElement.returnButtonElementByIdOrNewButton(`break-${carId}`);
-      breakButton.disabled = false;
+async function switchEngineToDrive(carId: number): Promise<void> {
+    // Регистрируем что машина доехала/сломалась на случай если все машины сломаются
+    try {
+        await switchEngine.set(carId);
+        checkEndOfRace();
+    } catch (error) {
+        console.error((error as Error).message);
+        checkEndOfRace();
+    }
+}
 
-      const car = checkElement.returnCarByIdOrNewCar(`car-${carId}`);
+async function engineStart(carId: number): Promise<void> {
+    try {
+        const carSpeedData: IEngineParameters = await startStop.set(carId, 'started');
 
-      car.style.animationDuration = `${carSpeedData.distance / carSpeedData.velocity / timeDenominator}s`;
-      car.classList.add('car-drive');
-      car.addEventListener('animationend', changeCarPositionOnAnimationEnd);
-      // Заведённым машинам даём команду ехать
-      switchEngineToDrive(carId);
-    })
-    .catch((error: Error) => {
-      console.error(error.message);
-    });
+        // Блокируем кнопки тормоза и разблокируем кнопки газа
+        const accelerationButton = checkElement.returnButtonElementByIdOrNewButton(`.accelerate-${carId}`);
+        accelerationButton.disabled = true;
+        const breakButton = checkElement.returnButtonElementByIdOrNewButton(`.break-${carId}`);
+        breakButton.disabled = false;
+
+        const car = checkElement.returnCarByIdOrNewCar(`.car-${carId}`);
+
+        car.style.animationDuration = `${carSpeedData.distance / carSpeedData.velocity / timeDenominator}s`;
+        car.classList.add('car-drive');
+        car.addEventListener('animationend', changeCarPositionOnAnimationEnd);
+
+        // Заведённым машинам даём команду ехать
+        void switchEngineToDrive(carId);
+    } catch (error) {
+        console.error((error as Error).message);
+    }
 }
 
 export function startRace(): void {
-  localStorage.setItem('raceStarted', 'true');
-  localStorage.setItem('doAnyCarFinished', 'false');
-  carsFinishedOrBroke = 0;
-  // Обновляем точку до которой будем ехать машина, в зависимости от ширины экрана
-  const flagElement = checkElement.returnHtmlElement('.red-flag', document);
-  const flagPosition = flagElement.getBoundingClientRect().right;
-  document.documentElement.style.setProperty('--flag-position', `${flagPosition}px`);
+    localStorage.setItem('raceStarted', 'true');
+    localStorage.setItem('doAnyCarFinished', 'false');
 
-  // Считаем количество машин, участвующих в гонке
-  const carWrapper = checkElement.returnHtmlElement('.cars-wrapper', document);
-  carsStarted = carWrapper.childNodes.length;
+    // Обновляем точку до которой будем ехать машина, в зависимости от ширины экрана
+    raceState.carsFinishedOrBroke = 0;
 
-  // Блокируем кнопку гонки до её окончания
-  const raceButton = checkElement.returnButtonElement('.button-race', document);
-  raceButton.disabled = true;
+    const flagElement = checkElement.returnHtmlElement('.red-flag', document);
+    const flagPosition = flagElement.getBoundingClientRect().right;
+    document.documentElement.style.setProperty('--flag-position', `${flagPosition}px`);
 
-  // Заводим двигатели каждого автомобиля
-  carWrapper.childNodes.forEach((currentValue) => {
-    const HTMLElement = currentValue as HTMLElement;
-    const carId = Number(HTMLElement.id.match(/\d+/g));
-    engineStart(carId);
-  });
+    // Считаем количество машин, участвующих в гонке
+    const carWrapper = checkElement.returnHtmlElement('.cars-wrapper', document);
+    raceState.carsStarted = carWrapper.childNodes.length;
+
+    // Блокируем кнопку гонки до её окончания
+    const raceButton = checkElement.returnButtonElement('.button-race', document);
+    raceButton.disabled = true;
+
+    // Заводим двигатели каждого автомобиля
+    for (const currentValue of carWrapper.childNodes) {
+        const HTMLElement = currentValue as HTMLElement;
+        const carId = Number(HTMLElement.id.replaceAll(/\D+/g, ''));
+        void engineStart(carId);
+    }
 }

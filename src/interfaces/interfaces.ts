@@ -1,10 +1,10 @@
 import { type IHeaders } from '../types/types';
 
-export interface ICarsDataParams {
+export interface ICarsDataParameters {
   name: string
   color: string
 }
-export interface ICarsParams extends ICarsDataParams {
+export interface ICarsParameters extends ICarsDataParameters {
   id: number
 }
 
@@ -12,10 +12,10 @@ export interface ICarsData {
   url: string
   method: string
   headers?: IHeaders
-  urlParamsRequired?: string
-  queryParamsOptional?: string[]
-  queryParamsRequred?: string[]
-  dataParams?: object
+  urlParametersRequired?: string
+  queryParametersOptional?: string[]
+  queryParametersRequred?: string[]
+  dataParameters?: object
   successResponseCode: number
   successResponseContent?: object | object[]
   successResponseHeaders?: object
@@ -23,14 +23,14 @@ export interface ICarsData {
   errorResponseContent?: object | string
 }
 
-export interface IQueryParamsOptional {
+export interface IQueryParametersOptional {
   page: number
   limit: number
   sort: string
   order: string
 }
 
-export interface IEngineParams {
+export interface IEngineParameters {
   velocity: number
   distance: number
 }

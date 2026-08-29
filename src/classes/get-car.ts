@@ -1,27 +1,28 @@
-import { type ICarsParams, type ICarsData } from '../interfaces/interfaces';
-import { localServer } from '../index';
+import { type ICarsParameters, type ICarsData } from '../interfaces/interfaces';
+import { localServer } from '../server';
 
 export class GetCar {
-  async get(newCarId: number): Promise<ICarsParams> {
-    const getCarsParams: ICarsData = {
-      url: '/garage',
-      method: 'GET',
-      urlParamsRequired: 'id',
-      successResponseCode: 200,
-      successResponseHeaders: { 'X-Total-Count': '4' },
-      errorResponseCode: 404,
-    };
+    async get(newCarId: number): Promise<ICarsParameters> {
+        const getCarsParameters: ICarsData = {
+            url: '/garage',
+            method: 'GET',
+            urlParametersRequired: 'id',
+            successResponseCode: 200,
+            successResponseHeaders: { 'X-Total-Count': '4' },
+            errorResponseCode: 404,
+        };
 
-    const newUrl = new URL(`${localServer}${getCarsParams.url}/${newCarId}`);
+        const newUrl = new URL(`${localServer}${getCarsParameters.url}/${newCarId}`);
 
-    return fetch(newUrl)
-      .then(async response => {
-        if (response.status !== getCarsParams.successResponseCode) {
-          throw new Error(`Request failed with status ${response.status}`);
+        try {
+            const response = await fetch(newUrl);
+            if (response.status === getCarsParameters.successResponseCode) {
+              return response.json();
+            }
+            throw new Error(`Request failed with status ${response.status}`);
+        } catch (error) {
+            console.error((error as Error).message);
+            throw error;
         }
-        return response.json();
-      }).catch((error: Error) => {
-        console.error(error.message);
-      });
-  }
+    }
 }

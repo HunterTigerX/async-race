@@ -15,7 +15,7 @@ export function showGarage(): void {
   const raceResults = checkElement.returnHtmlElement('.win-screen', document);
   const raceResultsTime = checkElement.returnHtmlElement('.win-car-time', document);
   const raceButton = checkElement.returnButtonElement('.button-race', document);
-  if (raceResultsTime.innerText !== '') {
+  if (raceResultsTime.textContent !== '') {
     raceResults.classList.remove('zeroHeight');
   }
   if (!raceButton.disabled) {

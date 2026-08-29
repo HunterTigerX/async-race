@@ -9,64 +9,65 @@ const checkElement = new ReturnElement();
 const switchEngine = new SwitchEngineMode();
 
 function changeCarPositionOnAnimationEnd(element: AnimationEvent): void {
-  const car = element.target as SVGSVGElement;
-  car.style.left = 'var(--flag-position)';
-  car.removeEventListener('animationend', changeCarPositionOnAnimationEnd);
+    const car = element.target as SVGSVGElement;
+    car.style.left = 'var(--flag-position)';
+    car.removeEventListener('animationend', changeCarPositionOnAnimationEnd);
 }
 
-export function engineStart(e: MouseEvent): void {
-  const raceStartButton = checkElement.returnButtonElement('.button-race', document);
-  raceStartButton.disabled = true;
-  const raceRestartButton = checkElement.returnButtonElement('.button-reset', document);
-  raceRestartButton.disabled = false;
-  localStorage.setItem('singleCarStarted', 'true');
-  const flagElement = checkElement.returnHtmlElement('.red-flag', document);
-  const flagPosition = flagElement.getBoundingClientRect().right;
-  document.documentElement.style.setProperty('--flag-position', `${flagPosition}px`);
+export async function engineStart(event: MouseEvent): Promise<void> {
+    const raceStartButton = checkElement.returnButtonElement('.button-race', document);
+    raceStartButton.disabled = true;
+    const raceRestartButton = checkElement.returnButtonElement('.button-reset', document);
+    raceRestartButton.disabled = false;
+    localStorage.setItem('singleCarStarted', 'true');
+    const flagElement = checkElement.returnHtmlElement('.red-flag', document);
+    const flagPosition = flagElement.getBoundingClientRect().right;
+    document.documentElement.style.setProperty('--flag-position', `${flagPosition}px`);
 
-  const car = returnCarFromAcceleration(e);
-  car.style.animationPlayState = 'running';
+    const car = returnCarFromAcceleration(event);
+    car.style.animationPlayState = 'running';
 
-  const carIDNumber = returnCarId(e);
-  const timeDenominator = 1000;
-  startStop
-    .set(carIDNumber, 'started')
-    .then((carData) => {
-      const accelerationButton = e.target as HTMLButtonElement;
-      accelerationButton.disabled = true;
-      const breakButton = accelerationButton.nextElementSibling as HTMLButtonElement;
-      breakButton.disabled = false;
-      car.style.animationDuration = `${carData.distance / carData.velocity / timeDenominator}s`;
-      car.classList.add('car-drive');
-      car.addEventListener('animationend', changeCarPositionOnAnimationEnd);
-      switchEngine
-        .set(carIDNumber).then(() => {
-        })
-        .catch((error: Error) => {
-          console.error(error.message);
-        });
-    })
-    .catch((error: Error) => {
-      console.error(error.message);
-    });
+    const carIDNumber = returnCarId(event);
+    const timeDenominator = 1000;
+    try {
+        const carData = await startStop.set(carIDNumber, 'started');
+
+        const accelerationButton = event.target as HTMLButtonElement;
+        accelerationButton.disabled = true;
+        const breakButton = accelerationButton.nextElementSibling as HTMLButtonElement;
+        breakButton.disabled = false;
+        car.style.animationDuration = `${carData.distance / carData.velocity / timeDenominator}s`;
+        car.classList.add('car-drive');
+        car.addEventListener('animationend', changeCarPositionOnAnimationEnd);
+
+        try {
+            await switchEngine.set(carIDNumber);
+        } catch (error) {
+            console.error((error as Error).message);
+            throw error;
+        }
+    } catch (error) {
+        console.error((error as Error).message);
+    }
 }
 
-export function engineStop(e: MouseEvent): void {
-  const carIDNumber = returnCarId(e);
-  const car = checkElement.returnCarByIdOrNewCar(`car-${carIDNumber}`);
-  startStop
-    .set(carIDNumber, 'stopped').then(() => {
-      car.style.left = '50px';
-      const breakButton = e.target as HTMLButtonElement;
-      breakButton.disabled = true;
-      const accelerationButton = breakButton.previousElementSibling as HTMLButtonElement;
-      accelerationButton.disabled = false;
-      car.classList.remove('car-drive');
-      car.style.animationPlayState = 'running';
-    })
-    .catch((error: Error) => {
-      console.error(error.message);
-    });
+export async function engineStop(event: MouseEvent) {
+    const carIDNumber = returnCarId(event);
+    const car = checkElement.returnCarByIdOrNewCar(`.car-${carIDNumber}`);
+    try {
+        await startStop.set(carIDNumber, 'stopped');
+
+        car.style.left = '50px';
+        const breakButton = event.target as HTMLButtonElement;
+        breakButton.disabled = true;
+        const accelerationButton = breakButton.previousElementSibling as HTMLButtonElement;
+        accelerationButton.disabled = false;
+        car.classList.remove('car-drive');
+        car.style.animationPlayState = 'running';
+    } catch (error) {
+        console.error((error as Error).message);
+        throw error;
+    }
 }
 
 // velocity * time = distance => (distance / velocity) / 1000 = driving time

@@ -1,5 +1,5 @@
 import { type ICarsData } from '../interfaces/interfaces';
-import { localServer } from '../index';
+import { localServer } from '../server';
 import { error404 } from '../errors/errors';
 import { fillCars } from '../build-page/fill-garage-with-cars';
 import { DeleteWinner } from './delete-winner';
@@ -9,39 +9,37 @@ const deleteWinnerFromDB = new DeleteWinner();
 const listOfWinners = new GetWinners();
 
 export class DeleteCar {
-  async delete(deleteCarId: number): Promise<void> {
-    const getCarsParams: ICarsData = {
-      url: '/garage',
-      method: 'DELETE',
-      urlParamsRequired: 'id',
-      successResponseCode: 200,
-      successResponseHeaders: { },
-      errorResponseCode: 404,
-    };
+    async delete(deleteCarId: number): Promise<void> {
+        const getCarsParameters: ICarsData = {
+            url: '/garage',
+            method: 'DELETE',
+            urlParametersRequired: 'id',
+            successResponseCode: 200,
+            successResponseHeaders: {},
+            errorResponseCode: 404,
+        };
 
-    const newUrl = new URL(`${localServer}${getCarsParams.url}/${deleteCarId}`);
-    const options = {
-      method: getCarsParams.method,
-    };
+        const newUrl = new URL(`${localServer}${getCarsParameters.url}/${deleteCarId}`);
+        const options = {
+            method: getCarsParameters.method,
+        };
 
-    fetch(newUrl, options)
-      .then(response => {
-        if (response.status !== getCarsParams.successResponseCode) {
-          if (response.status === error404) {
-            throw new Error(`${response.status} NOT FOUND`);
-          }
-        }
-        void fillCars();
-        void listOfWinners.get().then((WinnersListData) => {
-          WinnersListData.forEach((carToCheck) => {
-            if (deleteCarId === carToCheck.id) {
-              void deleteWinnerFromDB.delete(deleteCarId);
+        try {
+            const response = await fetch(newUrl, options);
+            if (response.status !== getCarsParameters.successResponseCode && response.status === error404) {
+                throw new Error(`${response.status} NOT FOUND`);
             }
-          });
-        });
-      })
-      .catch((error: Error) => {
-        console.error(error.message);
-      });
-  }
+            void fillCars();
+            void listOfWinners.get().then((WinnersListData) => {
+                for (const carToCheck of WinnersListData) {
+                    if (deleteCarId === carToCheck.id) {
+                        void deleteWinnerFromDB.delete(deleteCarId);
+                    }
+                }
+            });
+        } catch (error) {
+            console.error((error as Error).message);
+            throw error;
+        }
+    }
 }

@@ -2,7 +2,7 @@ import { garageGenerator } from './build-page/generate-garage';
 import { generateBasicLayout } from './build-page/generate-basic-layout';
 import { buildWinnersPage } from './build-page/generate-winners';
 
-export const localServer = 'http://127.0.0.1:3000';
+
 
 if (localStorage.getItem('currentWinnersPage') === null) {
   localStorage.setItem('currentWinnersPage', '1');
@@ -13,9 +13,9 @@ if (localStorage.getItem('currentGaragePage') === null) {
 if (localStorage.getItem('currentPageType') === null) {
   localStorage.setItem('currentPageType', 'Garage');
 }
-if (localStorage.getItem('winsSortParams') === null) {
-  const stringifiedParams = JSON.stringify([1, 10, 'wins', 'ASC']);
-  localStorage.setItem('winsSortParams', stringifiedParams);
+if (localStorage.getItem('winsSortParameters') === null) {
+  const stringifiedParameters = JSON.stringify({ limit: 10, sort: 'wins', order: 'ASC' });
+  localStorage.setItem('winsSortParameters', stringifiedParameters);
 }
 
 async function buildPage(): Promise<void> {
@@ -26,6 +26,4 @@ async function buildPage(): Promise<void> {
   }
 }
 
-window.addEventListener('load', () => {
-  void buildPage();
-});
+void buildPage();

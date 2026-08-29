@@ -1,10 +1,10 @@
-import { type ICarsDataParams } from '../interfaces/interfaces';
+import { type ICarsDataParameters } from '../interfaces/interfaces';
 import { CreateCar } from '../classes/create-car';
 
 const createNewCar = new CreateCar();
 
-export function createCar(object: ICarsDataParams): void {
+export async function createCar(object: ICarsDataParameters): Promise<void> {
   const name: string = object.name;
   const color: string = object.color;
-  void createNewCar.set(name, color);
+  await createNewCar.set(name, color);
 }
