@@ -28,30 +28,26 @@ async function fillPromiseArray(optionsArray: ICarsDataParameters[]): Promise<vo
         await Promise.allSettled(fetchPromises);
     } catch (error) {
         if (error instanceof Error) {
-    console.error(error.message);
-} else {
-    console.error(String(error));
-}
+            console.error(error.message);
+        } else {
+            console.error(String(error));
+        }
         throw error;
     }
 }
 
 export async function generateCars(): Promise<void> {
-    const optionsArray: ICarsDataParameters[] = [];
-
     const generateButton = checkElement.returnButtonElement('.button-generate-cars', document);
     generateButton.disabled = true;
 
-    for (let index = 0; index < 100; index += 1) {
+    const carsToGenerate = 100;
+    const optionsArray: ICarsDataParameters[] = Array.from({ length: carsToGenerate }, () => {
         const randomColor = Math.floor(Math.random() * 16_777_215).toString(16);
         const randomCarIndex = Math.floor(Math.random() * carsArray.length);
         const randomCarModel = String(carsArray[randomCarIndex].split(' ').slice(0, 2).join(' '));
-        const options: ICarsDataParameters = {
-            name: randomCarModel,
-            color: `#${randomColor}`,
-        };
-        optionsArray.push(options);
-    }
+        return { name: randomCarModel, color: `#${randomColor}` };
+    });
+
     try {
         await fillPromiseArray(optionsArray);
         generateButton.disabled = false;
@@ -59,10 +55,10 @@ export async function generateCars(): Promise<void> {
         checkPaginationButtonsStatus();
     } catch (error) {
         if (error instanceof Error) {
-    console.error(error.message);
-} else {
-    console.error(String(error));
-}
+            console.error(error.message);
+        } else {
+            console.error(String(error));
+        }
         throw error;
     }
 }

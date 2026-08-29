@@ -1,52 +1,51 @@
 import { type IWinners, type ICarsData } from '../interfaces/interfaces';
 import { localServer } from '../server';
+
+const getCarsParameters: ICarsData = {
+    url: '/winners',
+    method: 'GET',
+    queryParametersOptional: ['_page', '_limit', '_sort', '_order'],
+    successResponseCode: 200,
+    successResponseHeaders: { 'X-Total-Count': '4' },
+};
+
 export class GetWinners {
-    async get(page?: number, limit?: number, sort?: string, order?: string): Promise<IWinners[]> {
-        const getCarsParameters: ICarsData = {
-            url: '/winners',
-            method: 'GET',
-            queryParametersOptional: ['_page', '_limit', '_sort', '_order'],
-            successResponseCode: 200,
-            successResponseHeaders: { 'X-Total-Count': '4' },
-        };
-
-        // If _limit param is passed api returns a header X-Total-Count that countains total number of records.
+    private buildUrl(page?: number, limit?: number, sort?: string, order?: string): string {
         const newUrl = new URL(`${localServer}${getCarsParameters.url}`);
-        const ParametersArrayValue = [page, limit, sort, order];
-        const sortArray = new Set(['id', 'wins', 'time']);
-        const orderArray = new Set(['ASC', 'DESC']);
-        let ParametersArrayName: string[] = [];
+        const parametersValues = [page, limit, sort, order];
+        const sortSet = new Set(['id', 'wins', 'time']);
+        const orderSet = new Set(['ASC', 'DESC']);
 
-        getCarsParameters.queryParametersOptional === undefined ? ParametersArrayName = [] : ParametersArrayName = getCarsParameters.queryParametersOptional;
+        const parameterNames = getCarsParameters.queryParametersOptional ?? [];
 
-        if (ParametersArrayValue.length > 0) {
-            for (const [index, parameter] of ParametersArrayValue.entries()) {
-                if (parameter !== undefined) {
-                    if (typeof parameter === 'number') {
-                        newUrl.searchParams.append(ParametersArrayName[index], String(parameter));
-                    } else {
-                        if (sortArray.has(parameter)) {
-                            newUrl.searchParams.append(ParametersArrayName[2], parameter);
-                        } else if (orderArray.has(parameter)) {
-                            newUrl.searchParams.append(ParametersArrayName[3], parameter);
-                        }
-                    }
+        for (const [index, value] of parametersValues.entries()) {
+            if (value === undefined) continue;
+
+            if (typeof value === 'number') {
+                newUrl.searchParams.append(parameterNames[index], String(value));
+            } else {
+                if (sortSet.has(value)) {
+                    newUrl.searchParams.append(parameterNames[2], value);
+                } else if (orderSet.has(value)) {
+                    newUrl.searchParams.append(parameterNames[3], value);
                 }
             }
         }
 
+        return newUrl.href;
+    }
+
+    async get(page?: number, limit?: number, sort?: string, order?: string): Promise<IWinners[]> {
+        const url = this.buildUrl(page, limit, sort, order);
+
         try {
-            const response = await fetch(newUrl);
+            const response = await fetch(url);
             if (response.status === getCarsParameters.successResponseCode) {
                 return response.json();
             }
             throw new Error('Response code unknown');
         } catch (error) {
-            if (error instanceof Error) {
-    console.error(error.message);
-} else {
-    console.error(String(error));
-}
+            error instanceof Error ? console.error(error.message) : console.error(String(error));
             throw error;
         }
     }

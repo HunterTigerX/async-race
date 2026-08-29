@@ -28,35 +28,24 @@ async function addCarToTable(id: number, position: number): Promise<HTMLElement>
     const tableheaderCarName = createElement('th', ['winners-th']);
     const tableheaderCarWins = createElement('th', ['winners-th']);
     const tableheaderBestTime = createElement('th', ['winners-th']);
-
     try {
         const data = await getCarData.get(id);
         const littleCar = returnCarSVG(data.color);
         littleCar.classList.add('little-car');
         tableheaderCarSvg.append(littleCar);
         tableheaderCarName.textContent = data.name;
-
         try {
             const winnerData = await getWinner.get(id);
             tableheaderCarWins.textContent = String(winnerData.wins);
             tableheaderBestTime.textContent = String(winnerData.time);
         } catch (error) {
-            if (error instanceof Error) {
-                console.error(error.message);
-            } else {
-                console.error(String(error));
-            }
+            error instanceof Error ? console.error(error.message) : console.error(String(error));
             throw error;
         }
     } catch (error) {
-        if (error instanceof Error) {
-            console.error(error.message);
-        } else {
-            console.error(String(error));
-        }
-        throw error;
+           error instanceof Error ? console.error(error.message) : console.error(String(error));
+           throw error;
     }
-
     tableRow.append(
         tableheaderPosition,
         tableheaderCarSvg,
@@ -99,25 +88,18 @@ function tableHeadGenerator(): HTMLElement {
     const stringifiedParametersStoraged = checkLocalStorage('winsSortParameters');
     const Parameters: IQueryParametersOptional = JSON.parse(stringifiedParametersStoraged);
     const { sort, order } = Parameters;
-
     const tableheaderCarWins = createElement('th', ['winners-th']);
     const tableWins = createElement('button', ['winners-table-style', 'wins-table-wins'], 'Wins');
     const arrowWinsSort = document.createElement('span');
     tableWins.append(arrowWinsSort);
     tableheaderCarWins.append(tableWins);
     tableWins.addEventListener('click', sortByWins);
-
     const tableheaderBestTime = createElement('th', ['winners-th']);
-    const tableTime = createElement(
-        'button',
-        ['winners-table-style', 'wins-table-time'],
-        'Best time (seconds)'
-    );
+    const tableTime = createElement('button', ['winners-table-style', 'wins-table-time'], 'Best time (seconds)');
     const arrowTimeSort = document.createElement('span');
     tableTime.append(arrowTimeSort);
     tableheaderBestTime.append(tableTime);
     tableTime.addEventListener('click', sortByTime);
-
     if (sort === 'wins') {
         arrowTimeSort.classList.add('sort-arrow', 'sort-arrow-side');
         if (order === 'ASC') {
@@ -133,11 +115,9 @@ function tableHeadGenerator(): HTMLElement {
             arrowTimeSort.classList.add('sort-arrow', 'sort-arrow-up');
         }
     }
-
     const tableNumberElement = returnTH(['winners-table-style', 'wins-table-number'], 'Number');
     const tableCarElement = returnTH(['winners-table-style', 'wins-table-car'], 'Car');
     const tableNameElement = returnTH(['winners-table-style', 'wins-table-name'], 'Name');
-
     const tableHeadRow = createElement('tr', ['winners-tr']);
     tableHeadRow.append(tableNumberElement, tableCarElement, tableNameElement, tableheaderCarWins, tableheaderBestTime);
     const tableHead = createElement('thead', ['winners-thead']);
@@ -148,23 +128,18 @@ function tableHeadGenerator(): HTMLElement {
 async function tableBodyGenerator(): Promise<HTMLElement> {
     const tableBody = document.createElement('tbody');
     tableBody.classList.add('winners-tbody');
-
     const winnersTotalCount = checkElement.returnSpanElement('.winners-number-total');
     const winnersCurrentPageElement = checkElement.returnSpanElement('.winners-current-number');
     const getWinnersList = new GetWinners();
     const stringifiedParametersStoraged = localStorage.getItem('winsSortParameters');
-
     if (typeof stringifiedParametersStoraged !== 'string') {
         throw new TypeError('winsSortParameters not found in localStorage');
     }
-
     const Parameters: IQueryParametersOptional = JSON.parse(stringifiedParametersStoraged);
     const { limit, sort, order } = Parameters;
     const winnersCurrentPageNumber = Number(localStorage.getItem('currentWinnersPage'));
-
     try {
         const winnerObjectsArray = await getWinnersList.get(winnersCurrentPageNumber, limit, sort, order);
-
         const winnersCount = winnerObjectsArray.length;
         localStorage.setItem('totalWinnersCount', `${winnersCount}`);
         const rowsToCreate: number = Math.min(winnersCount, 10);
@@ -173,9 +148,9 @@ async function tableBodyGenerator(): Promise<HTMLElement> {
         if (winnersCurrentPageNumber !== null) {
             winnersCurrentPageElement.textContent = `${winnersCurrentPageNumber}`;
         }
-
-        for (let index = 0; index < rowsToCreate; index += 1) {
-            tableBody.append(await addCarToTable(arrayOfCars[index].id, index));
+        const winnersToShow = arrayOfCars.slice(0, rowsToCreate);
+        for (const [index, winner] of winnersToShow.entries()) {
+            tableBody.append(await addCarToTable(winner.id, index));
         }
     } catch (error) {
         if (error instanceof Error) {
@@ -185,7 +160,6 @@ async function tableBodyGenerator(): Promise<HTMLElement> {
         }
         throw error;
     }
-
     return tableBody;
 }
 

@@ -31,11 +31,7 @@ export class StartStopEngine {
             
             return response.json();
         } catch (error) {
-            if (error instanceof Error) {
-    console.error(error.message);
-} else {
-    console.error(String(error));
-}
+            error instanceof Error ? console.error(error.message) : console.error(String(error));
             throw error;
         }
     }

@@ -20,19 +20,12 @@ function getCarDataFromUserInput(): ICarsDataParameters {
     return { name: carName, color: carColor };
 }
 
-async function fillManagement(): Promise<void> {
-    const createCarInput = createElement('input', ['car-input', 'car-create-input']);
-    const createCarColor = createElement('input', ['car-color-input', 'car-color-input-create']);
-    if (createCarColor instanceof HTMLInputElement) {
-        createCarColor.type = 'color';
-    }
-
-    const createCarButton = createElement(
-        'button',
-        ['buttons-style', 'button-create-car', 'white-button'],
-        'CREATE'
-    );
-    createCarButton.addEventListener('click', async () => {
+function createCarInputs(): HTMLElement {
+    const input = createElement('input', ['car-input', 'car-create-input']);
+    const color = createElement('input', ['car-color-input', 'car-color-input-create']);
+    if (color instanceof HTMLInputElement) color.type = 'color';
+    const button = createElement('button', ['buttons-style', 'button-create-car', 'white-button'], 'CREATE');
+    button.addEventListener('click', async () => {
         await createCar(getCarDataFromUserInput());
         checkPaginationButtonsStatus();
         hideWinScreen();
@@ -40,74 +33,50 @@ async function fillManagement(): Promise<void> {
         const carNameInput = checkElement.returnInputElement('.car-create-input', document);
         carNameInput.value = '';
     });
+    const wrapper = createElement('div', ['car-setup-wrapper']);
+    wrapper.append(input, color, button);
+    return wrapper;
+}
 
-    const carSetupCreateWrapper1 = createElement('div', ['car-setup-wrapper']);
-    carSetupCreateWrapper1.append(createCarInput, createCarColor, createCarButton);
+function createUpdateInputs(): HTMLElement {
+    const input = createElement('input', ['car-input', 'car-update-input'], 'false', ['false'], true);
+    const color = createElement('input', ['car-color-input', 'car-color-input-update'], 'false', ['false'], true);
+    if (color instanceof HTMLInputElement) color.type = 'color';
+    const button = createElement('button', ['buttons-style', 'button-update-car', 'white-button'], 'UPDATE', ['false'], true);
+    button.addEventListener('click', changeCarData);
+    const wrapper = createElement('div', ['car-setup-wrapper']);
+    wrapper.append(input, color, button);
+    return wrapper;
+}
 
-    const updateCarInput = createElement('input', ['car-input', 'car-update-input'], 'false', ['false'], true);
-    const updateCarColor = createElement(
-        'input',
-        ['car-color-input', 'car-color-input-update'],
-        'false',
-        ['false'],
-        true
-    );
-    if (updateCarColor instanceof HTMLInputElement) {
-        updateCarColor.type = 'color';
-    }
-
-    const updateCarButton = createElement(
-        'button',
-        ['buttons-style', 'button-update-car', 'white-button'],
-        'UPDATE',
-        ['false'],
-        true
-    );
-    updateCarButton.addEventListener('click', changeCarData);
-
-    const carSetupCreateWrapper2 = createElement('div', ['car-setup-wrapper']);
-    carSetupCreateWrapper2.append(updateCarInput, updateCarColor, updateCarButton);
-
+function createRaceControls(): HTMLElement {
     const raceButton = createElement('button', ['buttons-style', 'button-race', 'green-button'], 'RACE');
     raceButton.addEventListener('click', startRace);
-    const resetButton = createElement(
-        'button',
-        ['buttons-style', 'button-reset', 'green-button'],
-        'RESET',
-        ['false'],
-        true
-    );
+    const resetButton = createElement('button', ['buttons-style', 'button-reset', 'green-button'], 'RESET', ['false'], true);
     resetButton.addEventListener('click', resetRace);
-    const generateButton = createElement(
-        'button',
-        ['buttons-style', 'button-generate-cars', 'white-button'],
-        'GENERATE CARS'
-    );
+    const generateButton = createElement('button', ['buttons-style', 'button-generate-cars', 'white-button'], 'GENERATE CARS');
     generateButton.addEventListener('click', generateCars);
+    const wrapper = createElement('div', ['car-controls-wrapper']);
+    wrapper.append(raceButton, resetButton, generateButton);
+    return wrapper;
+}
 
-    const carControlsWrapper = createElement('div', ['car-controls-wrapper']);
-    carControlsWrapper.append(raceButton, resetButton, generateButton);
-
-    const carsManagementWrapper = createElement('div', ['cars-management-wrapper']);
-    carsManagementWrapper.append(carSetupCreateWrapper1, carSetupCreateWrapper2, carControlsWrapper);
+async function fillManagement(): Promise<void> {
+    const wrapper = createElement('div', ['cars-management-wrapper']);
+    wrapper.append(createCarInputs(), createUpdateInputs(), createRaceControls());
     const garageWrapper = checkElement.returnHtmlElement('.garage-wrapper', document);
-    garageWrapper.append(carsManagementWrapper);
+    garageWrapper.append(wrapper);
 }
 
 async function fillGarage(): Promise<void> {
     const pageTitle = createElement('span', ['page-title'], 'Garage&nbsp;');
     const carsNumberTotal = createElement('span', ['cars-number-total'], 'Garage&nbsp;');
-
     const currentGarageMaxCars = localStorage.getItem('currentMaxCars');
     carsNumberTotal.textContent = currentGarageMaxCars === null ? '(4)' : `(${currentGarageMaxCars})`;
-
     const pageInfo = createElement('div', ['page-info']);
     pageInfo.append(pageTitle, carsNumberTotal);
-
     const pageNumber = createElement('div', ['page-number']);
-
     const pageName = createElement('span', ['page-name'], 'Page #');
-
     const pageCurrentNumber = createElement('span', ['page-current-number']);
     const pageNumberString = localStorage.getItem('currentGaragePage');
     if (pageNumberString !== null) {
@@ -115,12 +84,9 @@ async function fillGarage(): Promise<void> {
     }
     checkPaginationButtonsStatus();
     pageNumber.append(pageName, pageCurrentNumber);
-
     const carsWrapper = createElement('div', ['cars-wrapper']);
-
     const garageDescriptionWrapper = createElement('div', ['garage-description']);
     garageDescriptionWrapper.append(pageInfo, pageNumber, carsWrapper);
-
     const garageWrapper = checkElement.returnHtmlElement('.garage-wrapper', document);
     garageWrapper.append(garageDescriptionWrapper);
 }

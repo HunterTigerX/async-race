@@ -65,10 +65,10 @@ export function resetRace(): void {
     for (const currentValue of carWrapper.childNodes) {
         if (!(currentValue instanceof HTMLElement)) continue;
         const carId = Number(currentValue.id.replaceAll(/\D+/g, ''));
-
-        if (currentValue instanceof SVGSVGElement) {
+        const svg = currentValue.querySelector('.car-model');
+        if (svg instanceof SVGSVGElement) {
             engineRestart(carId);
-            currentValue.removeEventListener('animationend', changeCarPositionOnAnimationEnd);
+            svg.removeEventListener('animationend', changeCarPositionOnAnimationEnd);
         }
     }
 }

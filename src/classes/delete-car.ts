@@ -18,12 +18,10 @@ export class DeleteCar {
             successResponseHeaders: {},
             errorResponseCode: 404,
         };
-
         const newUrl = new URL(`${localServer}${getCarsParameters.url}/${deleteCarId}`);
         const options = {
             method: getCarsParameters.method,
         };
-
         try {
             const response = await fetch(newUrl, options);
             if (response.status !== getCarsParameters.successResponseCode && response.status === error404) {
@@ -38,11 +36,7 @@ export class DeleteCar {
                 }
             });
         } catch (error) {
-            if (error instanceof Error) {
-    console.error(error.message);
-} else {
-    console.error(String(error));
-}
+            error instanceof Error ? console.error(error.message) : console.error(String(error));
             throw error;
         }
     }

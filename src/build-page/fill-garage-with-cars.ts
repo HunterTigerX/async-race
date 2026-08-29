@@ -31,21 +31,15 @@ export function returnCarSVG(color: string, id?: number): SVGSVGElement {
 
 export function carsTemplate(carObject: ICarsParameters): HTMLElement {
     const { name, color, id } = carObject;
-
     const carWrapper = createElement('div', ['car-wrapper']);
     const carTop = createElement('div', ['car-top-section']);
-
     const selectButton = createElement('button', ['buttons-style', 'white-button', 'car-start'], 'SELECT');
     selectButton.addEventListener('click', updateCarStart);
-
     const removeButton = createElement('button', ['buttons-style', 'white-button', 'car-stop'], 'REMOVE');
     removeButton.addEventListener('click', deleteCar);
-
     const carName = createElement('span', ['car-name'], name);
     const carMiddle = createElement('div', ['car-middle-section']);
-
     carTop.append(selectButton, removeButton, carName);
-
     const controlButtonA = createElement(
         'button',
         ['controls-buttons-style', 'controls-acceleration', `accelerate-${id}`],
@@ -58,21 +52,15 @@ export function carsTemplate(carObject: ICarsParameters): HTMLElement {
         'B'
     );
     controlButtonB.addEventListener('click', engineStop);
-
     const carModel = returnCarSVG(color, id);
-
     const redFlag = createElement('div', ['red-flag']);
-
     carMiddle.append(controlButtonA, controlButtonB, carModel, redFlag);
-
     const carBottom = createElement('div', ['car-bottom-section']);
     const dottedLine = createElement('hr', ['dotted-line']);
     carBottom.append(dottedLine);
-
     carWrapper.append(carTop, carMiddle, carBottom);
     carWrapper.id = `car-${id}-wrapper`;
     carWrapper.classList.add(`car-${id}-wrapper`);
-
     return carWrapper;
 }
 

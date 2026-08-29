@@ -26,43 +26,29 @@ export async function engineStart(event: MouseEvent): Promise<void> {
     const flagElement = checkElement.returnHtmlElement('.red-flag', document);
     const flagPosition = flagElement.getBoundingClientRect().right;
     document.documentElement.style.setProperty('--flag-position', `${flagPosition}px`);
-
     const car = returnCarFromAcceleration(event);
     car.style.animationPlayState = 'running';
-
     const carIDNumber = returnCarId(event);
     const timeDenominator = 1000;
     try {
         const carData = await startStop.set(carIDNumber, 'started');
-
         if (!(event.target instanceof HTMLButtonElement)) return;
         const accelerationButton = event.target;
-
         const breakButton = accelerationButton.nextElementSibling;
         if (!(breakButton instanceof HTMLButtonElement)) return;
-
         accelerationButton.disabled = true;
         breakButton.disabled = false;
         car.style.animationDuration = `${carData.distance / carData.velocity / timeDenominator}s`;
         car.classList.add('car-drive');
         car.addEventListener('animationend', changeCarPositionOnAnimationEnd);
-
         try {
             await switchEngine.set(carIDNumber);
         } catch (error) {
-            if (error instanceof Error) {
-                console.error(error.message);
-            } else {
-                console.error(String(error));
-            }
+            error instanceof Error ? console.error(error.message) : console.error(String(error));
             throw error;
         }
     } catch (error) {
-        if (error instanceof Error) {
-            console.error(error.message);
-        } else {
-            console.error(String(error));
-        }
+            error instanceof Error ? console.error(error.message) : console.error(String(error));
     }
 }
 
