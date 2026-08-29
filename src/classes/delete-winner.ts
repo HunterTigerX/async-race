@@ -23,7 +23,11 @@ export class DeleteWinner {
                 throw new Error(`${response.status} NOT FOUND`);
             }
         } catch (error) {
-            console.error((error as Error).message);
+            if (error instanceof Error) {
+    console.error(error.message);
+} else {
+    console.error(String(error));
+}
             throw error;
         }
     }

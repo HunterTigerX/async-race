@@ -63,10 +63,12 @@ export function resetRace(): void {
     raceState.carsStarted = carWrapper.childNodes.length;
 
     for (const currentValue of carWrapper.childNodes) {
-        const HTMLElement = currentValue as HTMLElement;
-        const carId = Number(HTMLElement.id.replaceAll(/\D+/g, ''));
-        engineRestart(carId);
-        const car = currentValue as SVGSVGElement;
-        car.removeEventListener('animationend', changeCarPositionOnAnimationEnd);
+        if (!(currentValue instanceof HTMLElement)) continue;
+        const carId = Number(currentValue.id.replaceAll(/\D+/g, ''));
+
+        if (currentValue instanceof SVGSVGElement) {
+            engineRestart(carId);
+            currentValue.removeEventListener('animationend', changeCarPositionOnAnimationEnd);
+        }
     }
 }

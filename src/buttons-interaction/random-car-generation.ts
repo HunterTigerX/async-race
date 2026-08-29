@@ -27,7 +27,11 @@ async function fillPromiseArray(optionsArray: ICarsDataParameters[]): Promise<vo
         });
         await Promise.allSettled(fetchPromises);
     } catch (error) {
-        console.error((error as Error).message);
+        if (error instanceof Error) {
+    console.error(error.message);
+} else {
+    console.error(String(error));
+}
         throw error;
     }
 }
@@ -54,7 +58,11 @@ export async function generateCars(): Promise<void> {
         void fillCars();
         checkPaginationButtonsStatus();
     } catch (error) {
-        console.error((error as Error).message);
+        if (error instanceof Error) {
+    console.error(error.message);
+} else {
+    console.error(String(error));
+}
         throw error;
     }
 }

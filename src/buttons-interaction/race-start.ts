@@ -1,7 +1,7 @@
 import { ReturnElement } from '../classes/check-elements';
 import { StartStopEngine } from '../classes/start-stop-engine';
 import { SwitchEngineMode } from '../classes/switch-engine-mode';
-import { type IEngineParameters as IEngineParameters } from '../interfaces/interfaces';
+import { type IEngineParameters } from '../interfaces/interfaces';
 import { recordWinner, highlightResult } from './race-end';
 
 const checkElement = new ReturnElement();
@@ -17,7 +17,11 @@ const timeDenominator = 1000;
 
 export function changeCarPositionOnAnimationEnd(event: AnimationEvent): void {
     // Ставим машану в положение к концу анимации за флагом
-    const car = event.target as SVGSVGElement;
+    const car = event.target;
+    if (!(car instanceof SVGSVGElement)) {
+        return;
+    }
+
     car.style.left = 'var(--flag-position)';
     car.classList.remove('car-drive');
 
@@ -61,7 +65,11 @@ async function switchEngineToDrive(carId: number): Promise<void> {
         await switchEngine.set(carId);
         checkEndOfRace();
     } catch (error) {
-        console.error((error as Error).message);
+        if (error instanceof Error) {
+            console.error(error.message);
+        } else {
+            console.error(String(error));
+        }
         checkEndOfRace();
     }
 }
@@ -85,7 +93,11 @@ async function engineStart(carId: number): Promise<void> {
         // Заведённым машинам даём команду ехать
         void switchEngineToDrive(carId);
     } catch (error) {
-        console.error((error as Error).message);
+        if (error instanceof Error) {
+            console.error(error.message);
+        } else {
+            console.error(String(error));
+        }
     }
 }
 
@@ -110,8 +122,8 @@ export function startRace(): void {
 
     // Заводим двигатели каждого автомобиля
     for (const currentValue of carWrapper.childNodes) {
-        const HTMLElement = currentValue as HTMLElement;
-        const carId = Number(HTMLElement.id.replaceAll(/\D+/g, ''));
-        void engineStart(carId);
+            if (!(currentValue instanceof HTMLElement)) continue;
+            const carId = Number(currentValue.id.replaceAll(/\D+/g, ''));
+            void engineStart(carId);
     }
 }

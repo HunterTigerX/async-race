@@ -1,59 +1,49 @@
 export class ReturnElement {
     returnHtmlElement(element: string, parent: ParentNode): HTMLElement {
-        if (parent.querySelector(element) !== null && parent.querySelector(element) instanceof HTMLElement) {
-            return parent.querySelector(element) as HTMLElement;
+        const parentCheck = parent.querySelector(element);
+        if (parentCheck instanceof HTMLElement) {
+            return parentCheck;
         }
-        // throw new Error(`Class ${element} not found`);
-        const newElement = document.createElement('div');
-        return newElement;
+        return document.createElement('div');
     }
 
     returnInputElement(element: string, parent: ParentNode): HTMLInputElement {
-        if (parent.querySelector(element) !== null && parent.querySelector(element) instanceof HTMLInputElement) {
-            return parent.querySelector(element) as HTMLInputElement;
+        const parentCheck = parent.querySelector(element);
+        if (parentCheck instanceof HTMLInputElement) {
+            return parentCheck;
         }
-        // throw new Error(`Input ${element} not found`);
-        const newElement = document.createElement('input');
-        return newElement;
+        return document.createElement('input');
     }
 
     returnButtonElement(element: string, parent: ParentNode): HTMLButtonElement {
-        if (parent.querySelector(element) !== null && parent.querySelector(element) instanceof HTMLButtonElement) {
-            return parent.querySelector(element) as HTMLButtonElement;
+        const parentCheck = parent.querySelector(element);
+        if (parentCheck instanceof HTMLButtonElement) {
+            return parentCheck;
         }
-        // throw new Error(`Button ${element} not found`)
-        const newElement = document.createElement('button');
-        return newElement;
+        return document.createElement('button');
     }
 
     returnButtonElementByIdOrNewButton(element: string): HTMLButtonElement {
-        if (
-            document.querySelector(element) !== null &&
-            document.querySelector(element) instanceof HTMLButtonElement
-        ) {
-            return document.querySelector(element) as HTMLButtonElement;
+        const parentCheck = document.querySelector(element);
+        if (parentCheck instanceof HTMLButtonElement) {
+            return parentCheck;
         }
-
-        const newElement = document.createElement('button');
-        return newElement;
+        return document.createElement('button');
     }
 
     returnCarByIdOrNewCar(element: string): SVGSVGElement {
-        const valueToCheck = document.querySelector(element);
-        if (valueToCheck instanceof SVGSVGElement && valueToCheck != undefined) {
-            return valueToCheck;
+        const parentCheck = document.querySelector(element);
+        if (parentCheck instanceof SVGSVGElement) {
+            return parentCheck;
         }
-
-        const newElement = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        return newElement;
+        return document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     }
 
     returnSpanElement(element: string): HTMLSpanElement {
-        const valueToCheck = document.querySelector(element);
-        if (valueToCheck instanceof HTMLSpanElement && valueToCheck != undefined) {
-            return valueToCheck;
+        const parentCheck = document.querySelector(element);
+        if (parentCheck instanceof HTMLSpanElement) {
+            return parentCheck;
         }
-        const newElement = document.createElement('span');
-        return newElement;
+        return document.createElement('span');
     }
 }

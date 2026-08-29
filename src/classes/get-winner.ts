@@ -19,7 +19,11 @@ export class GetWinner {
                 const wins = 1;
                 if (time !== undefined) {
                     try {} catch (error) {
-                        console.error((error as Error).message);
+                        if (error instanceof Error) {
+    console.error(error.message);
+} else {
+    console.error(String(error));
+}
                         throw error;
                     }
 
@@ -27,14 +31,22 @@ export class GetWinner {
                         await createNewWinner.set(id, wins, time);
                         throw new Error(`${response.status} NOT FOUND`);
                     } catch (error) {
-                        console.error((error as Error).message);
+                        if (error instanceof Error) {
+    console.error(error.message);
+} else {
+    console.error(String(error));
+}
                         throw error;
                     }
                 }
             }
             return response.json();
         } catch (error) {
-            console.error((error as Error).message);
+            if (error instanceof Error) {
+    console.error(error.message);
+} else {
+    console.error(String(error));
+}
             throw error;
         }
     }

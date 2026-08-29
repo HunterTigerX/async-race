@@ -1,6 +1,17 @@
 export function returnCarFromAcceleration(event: MouseEvent): SVGSVGElement {
-  const accelerationButton = event.target as HTMLButtonElement;
-  const breakButton = accelerationButton.nextElementSibling as HTMLButtonElement;
-  const car = breakButton.nextElementSibling as SVGSVGElement;
-  return car;
+    const target = event.target;
+    if (!(target instanceof HTMLButtonElement)) {
+        throw new TypeError('Target is not a button');
+    }
+    const accelerationButton = target;
+    const breakButton = accelerationButton.nextElementSibling;
+    if (!(breakButton instanceof HTMLButtonElement)) {
+      
+        throw new TypeError('Next sibling is not a button');
+    }
+    const car = breakButton.nextElementSibling;
+    if (!(car instanceof SVGSVGElement)) {
+        throw new TypeError('Next sibling is not an SVG element');
+    }
+    return car;
 }

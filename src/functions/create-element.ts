@@ -1,16 +1,16 @@
-export function createElement<T extends HTMLElement>(
+export function createElement(
     type: string,
     classes: string[],
     innerText?: string,
     newId?: string[],
     isDisabled?: boolean
-): T {
-    const newElement = document.createElement(type) as T;
+): HTMLElement {
+    const newElement = document.createElement(type);
     for (const className of classes) {
         newElement.classList.add(className);
     }
     if (innerText !== undefined && innerText !== 'false') {
-        if (innerText.split('').includes('&')) {
+        if (innerText.includes('&')) {
             newElement.innerHTML = innerText;
         } else {
             newElement.textContent = innerText;
@@ -25,6 +25,5 @@ export function createElement<T extends HTMLElement>(
     ) {
         newElement.disabled = isDisabled;
     }
-
     return newElement;
 }

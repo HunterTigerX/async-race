@@ -21,7 +21,11 @@ export class GetCar {
             }
             throw new Error(`Request failed with status ${response.status}`);
         } catch (error) {
-            console.error((error as Error).message);
+            if (error instanceof Error) {
+    console.error(error.message);
+} else {
+    console.error(String(error));
+}
             throw error;
         }
     }
